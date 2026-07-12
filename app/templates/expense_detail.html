@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Expense Detail{% endblock %}
+{% block content %}
+  <section class="hero-card">
+    <div>
+      <p class="eyebrow">Expense Trace</p>
+      <h1>{{ expense["description"] }}</h1>
+      <p class="muted">{{ expense["occurred_on"] }} • paid by {{ expense["payer_name"] }} • {{ expense["split_type"] }}</p>
+    </div>
+    <div class="badge-row">
+      <span class="badge">Original {{ expense["original_currency"] }} {{ expense["original_amount"] }}</span>
+      <span class="badge">Base {{ expense["base_currency"] }} {{ expense["base_amount"] }}</span>
+      <span class="badge">Import row {{ expense["row_number"] }}</span>
+    </div>
+  </section>
+
+  <section class="grid two-column">
+    <article class="panel">
+      <h2>Allocated Shares</h2>
+      <div class="stack">
+        {% for share in shares %}
+          <div class="list-card compact">
+            <div>
+              <strong>{{ share["display_name"] }}</strong>
+              <p class="muted">{{ share["share_label"] }} • input {{ share["share_input"] }}</p>
+            </div>
+            <span class="balance-pill neutral">{{ share["share_amount"]|money }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <h2>Importer Decisions</h2>
+      <div class="stack">
+        {% for issue in issues %}
+          <div class="issue-block">
+            <strong>{{ issue["code"] }}</strong>
+            <p>{{ issue["message"] }}</p>
+            <p class="muted">{{ issue["proposed_action"] }}</p>
+          </div>
+        {% else %}
+          <p class="muted">This row imported cleanly.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+
+  <section class="grid two-column">
+    <article class="panel">
+      <h2>Raw Row</h2>
+      <pre>{{ raw_json | tojson(indent=2) }}</pre>
+    </article>
+
+    <article class="panel">
+      <h2>Normalized Row</h2>
+      <pre>{{ normalized_json | tojson(indent=2) }}</pre>
+    </article>
+  </section>
+{% endblock %}

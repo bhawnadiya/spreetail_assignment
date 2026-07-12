@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+  <section class="hero-card auth-layout">
+    <div>
+      <p class="eyebrow">Demo Access</p>
+      <h1>Log in to inspect imports, balances, and anomaly reports.</h1>
+      <p class="muted">
+        The seeded demo account is <strong>{{ demo_login.username }}</strong> /
+        <strong>{{ demo_login.password }}</strong>.
+      </p>
+    </div>
+    <form class="panel form-grid" method="post">
+      <label>
+        <span>Username</span>
+        <input name="username" value="{{ demo_login.username }}" required>
+      </label>
+      <label>
+        <span>Password</span>
+        <input name="password" type="password" value="{{ demo_login.password }}" required>
+      </label>
+      <button class="primary-button" type="submit">Login</button>
+    </form>
+  </section>
+{% endblock %}

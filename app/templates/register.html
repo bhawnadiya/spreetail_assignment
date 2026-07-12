@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+  <section class="hero-card auth-layout">
+    <div>
+      <p class="eyebrow">New User</p>
+      <h1>Create a local account for the assignment app.</h1>
+      <p class="muted">This is intentionally lightweight. The goal here is a working login flow, not production auth hardening.</p>
+    </div>
+    <form class="panel form-grid" method="post">
+      <label>
+        <span>Username</span>
+        <input name="username" required>
+      </label>
+      <label>
+        <span>Display Name</span>
+        <input name="display_name" required>
+      </label>
+      <label>
+        <span>Password</span>
+        <input name="password" type="password" required>
+      </label>
+      <button class="primary-button" type="submit">Create Account</button>
+    </form>
+  </section>
+{% endblock %}

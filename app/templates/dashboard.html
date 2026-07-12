@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+  <section class="hero-card">
+    <div>
+      <p class="eyebrow">Workspace</p>
+      <h1>Groups, imports, and balances in one place.</h1>
+      <p class="muted">The seeded demo group is ready for the assignment import, and you can create more groups if you want to test alternate policies.</p>
+    </div>
+    <form class="panel inline-form" method="post">
+      <label class="grow">
+        <span>New Group Name</span>
+        <input name="group_name" placeholder="Weekend Trip Split">
+      </label>
+      <button class="primary-button" type="submit">Create Group</button>
+    </form>
+  </section>
+
+  <section class="grid two-column">
+    {% for group in groups %}
+      <article class="panel">
+        <p class="eyebrow">{{ group["base_currency"] }} Base</p>
+        <h2>{{ group["name"] }}</h2>
+        <p class="muted">Created by {{ group["owner_name"] }}</p>
+        <div class="action-row">
+          <a class="text-link" href="{{ url_for('app.group_detail', group_id=group['id']) }}">Open group</a>
+          <form method="post" action="{{ url_for('app.delete_group', group_id=group['id']) }}" data-confirm-message="{{ ('Delete group ' ~ group['name'] ~ ' and all its related data?')|e }}" onsubmit="return confirm(this.dataset.confirmMessage);">
+            <button class="danger-button" type="submit">Delete Group</button>
+          </form>
+        </div>
+      </article>
+    {% else %}
+      <article class="panel">
+        <h2>No groups yet</h2>
+        <p class="muted">Create one above to get started.</p>
+      </article>
+    {% endfor %}
+  </section>
+{% endblock %}

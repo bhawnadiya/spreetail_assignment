@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Import Report{% endblock %}
+{% block content %}
+  <section class="hero-card">
+    <div>
+      <p class="eyebrow">Import Report</p>
+      <h1>{{ run["source_name"] }}</h1>
+      <p class="muted">Imported into {{ run["group_name"] }} by {{ run["imported_by_name"] }}.</p>
+    </div>
+    <div class="badge-row">
+      <span class="badge">Rows: {{ summary.get("rows_seen", 0) }}</span>
+      <span class="badge">Expenses: {{ summary.get("imported_expenses", 0) }}</span>
+      <span class="badge">Settlements: {{ summary.get("imported_settlements", 0) }}</span>
+      <span class="badge">Skipped: {{ summary.get("skipped", 0) }}</span>
+      <span class="badge">Excluded: {{ summary.get("excluded", 0) }}</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Issue Counts</h2>
+    <div class="stack">
+      {% for code, count in summary.get("issues", {})|dictsort %}
+        <div class="list-card compact">
+          <strong>{{ code }}</strong>
+          <span class="badge">{{ count }}</span>
+        </div>
+      {% else %}
+        <p class="muted">No issues recorded.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Row-by-Row Outcome</h2>
+    <div class="stack">
+      {% for row in rows %}
+        <article class="list-card report-card">
+          <div class="report-header">
+            <strong>Row {{ row["row_number"] }}</strong>
+            <span class="badge">{{ row["status"] }}</span>
+          </div>
+          <p class="muted">{{ row["record_type"] }} • {{ row["action_taken"] }}</p>
+          {% for issue in row_issues.get(row["id"], []) %}
+            <div class="issue-block">
+              <strong>{{ issue["code"] }}</strong>
+              <p>{{ issue["message"] }}</p>
+              <p class="muted">{{ issue["proposed_action"] }}</p>
+            </div>
+          {% else %}
+            <p class="muted">No issues for this row.</p>
+          {% endfor %}
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

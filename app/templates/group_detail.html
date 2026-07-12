@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}{{ group["name"] }}{% endblock %}
+{% block content %}
+  <section class="hero-card">
+    <div>
+      <p class="eyebrow">Group Detail</p>
+      <h1>{{ group["name"] }}</h1>
+      <p class="muted">The balances below are computed from active expenses and settlements after the importer applies anomaly policies.</p>
+    </div>
+    <div class="badge-row">
+      <span class="badge">Base Currency: {{ group["base_currency"] }}</span>
+      <span class="badge">{{ snapshot["balances"]|length }} People in the graph</span>
+    </div>
+    <div class="action-row">
+      <a class="text-link" href="{{ url_for('app.index') }}">Back to dashboard</a>
+      <form method="post" action="{{ url_for('app.delete_group', group_id=group['id']) }}" data-confirm-message="{{ ('Delete group ' ~ group['name'] ~ ' and all its related data?')|e }}" onsubmit="return confirm(this.dataset.confirmMessage);">
+        <button class="danger-button" type="submit">Delete Group</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="grid two-column">
+    <article class="panel">
+      <h2>Import Spreadsheet</h2>
+      <form class="form-grid" method="post" action="{{ url_for('app.import_group_file', group_id=group['id']) }}" enctype="multipart/form-data">
+        <label>
+          <span>Local Path</span>
+          <input name="source_path" placeholder="C:\path\to\expenses.xlsx">
+        </label>
+        <label>
+          <span>Or Upload a File</span>
+          <input name="upload_file" type="file" accept=".xlsx,.csv">
+        </label>
+        <label>
+          <span>USD to INR FX Rate</span>
+          <input name="fx_usd_to_inr" value="83.00">
+        </label>
+        <button class="primary-button" type="submit">Run Import</button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <h2>Add Membership Window</h2>
+      <form class="form-grid" method="post" action="{{ url_for('app.add_membership', group_id=group['id']) }}">
+        <label>
+          <span>Person</span>
+          <input name="display_name" placeholder="Meera">
+        </label>
+        <label>
+          <span>Starts On</span>
+          <input name="starts_on" type="date">
+        </label>
+        <label>
+          <span>Ends On</span>
+          <input name="ends_on" type="date">
+        </label>
+        <button class="primary-button" type="submit">Save Membership</button>
+      </form>
+    </article>
+  </section>
+
+  <section class="grid two-column">
+    <article class="panel">
+      <h2>Balance Summary</h2>
+      <div class="stack">
+        {% for balance in snapshot["balances"] %}
+          <div class="list-card">
+            <div>
+              <strong>{{ balance["name"] }}</strong>
+              <p class="muted">{{ balance["status"] }}</p>
+            </div>
+            <span class="balance-pill {{ 'positive' if balance['balance'] > 0 else 'negative' if balance['balance'] < 0 else 'neutral' }}">
+              {{ balance["formatted_balance"] }}
+            </span>
+          </div>
+        {% else %}
+          <p class="muted">Import a spreadsheet to compute balances.</p>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <h2>Who Pays Whom</h2>
+      <div class="stack">
+        {% for settlement in snapshot["suggested_settlements"] %}
+          <div class="list-card">
+            <div>
+              <strong>{{ settlement.from_name }}</strong>
+              <p class="muted">pays {{ settlement.to_name }}</p>
+            </div>
+            <span class="balance-pill neutral">{{ settlement.amount|money }}</span>
+          </div>
+        {% else %}
+          <p class="muted">No settlement suggestions yet.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+
+  <section class="grid two-column">
+    <article class="panel">
+      <h2>Resident Membership Timeline</h2>
+      <div class="stack">
+        {% for membership in memberships %}
+          <div class="list-card">
+            <div>
+              <strong>{{ membership["display_name"] }}</strong>
+              <p class="muted">{{ membership["source"] }}</p>
+            </div>
+            <span class="meta">{{ membership["starts_on"] }} to {{ membership["ends_on"] or "open" }}</span>
+          </div>
+        {% else %}
+          <p class="muted">No memberships recorded yet.</p>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <h2>Recent Import Runs</h2>
+      <div class="stack">
+        {% for item in import_summaries %}
+          <div class="list-card compact">
+            <div>
+              <strong><a class="text-link" href="{{ url_for('app.import_report', run_id=item['run']['id']) }}">{{ item["run"]["source_name"] }}</a></strong>
+              <p class="muted">{{ item["summary"].get("rows_seen", 0) }} rows, {{ item["summary"].get("imported_expenses", 0) }} expenses, {{ item["summary"].get("imported_settlements", 0) }} settlements</p>
+            </div>
+            <span class="meta">{{ item["run"]["imported_at"] }}</span>
+          </div>
+        {% else %}
+          <p class="muted">No imports yet.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+
+  <section class="grid two-column">
+    <article class="panel">
+      <h2>Recent Expenses</h2>
+      <div class="stack">
+        {% for expense in recent_expenses %}
+          <div class="list-card compact">
+            <div>
+              <strong><a class="text-link" href="{{ url_for('app.expense_detail', expense_id=expense['id']) }}">{{ expense["description"] }}</a></strong>
+              <p class="muted">{{ expense["occurred_on"] }} | {{ expense["payer_name"] }} | {{ expense["split_type"] }}</p>
+            </div>
+            <span class="balance-pill neutral">{{ expense["base_amount"]|money }}</span>
+          </div>
+        {% else %}
+          <p class="muted">No normalized expenses yet.</p>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <h2>Latest Import Issues</h2>
+      <div class="stack">
+        {% for issue in latest_issues %}
+          <div class="list-card compact">
+            <div>
+              <strong>{{ issue["code"] }}</strong>
+              <p class="muted">Row {{ issue["row_number"] }} | {{ issue["message"] }}</p>
+            </div>
+            <span class="badge">{{ issue["severity"] }}</span>
+          </div>
+        {% else %}
+          <p class="muted">No issues yet.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+{% endblock %}
